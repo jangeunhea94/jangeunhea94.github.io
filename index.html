@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#254e40">
+  <meta name="description" content="마당서점에서 도서를 둘러보고 제목으로 검색해 보세요.">
+  <title>마당서점 | 책과 함께 자라는 하루</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로 가기</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="마당서점 처음으로">
+        <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 9C12 5 6 5 3 6v20c4-1 9-1 13 3 4-4 9-4 13-3V6c-3-1-9-1-13 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9v20M7 11c2 0 4 .5 6 1.5M7 16c2 0 4 .5 6 1.5M20 12.5c2-1 4-1.5 6-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <h1>마당서점</h1>
+      </a>
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <a class="nav-books" href="#books">도서 둘러보기</a>
+        <a href="#orders">내 주문</a>
+        <a id="account-nav" class="nav-account" href="#account">로그인 · 회원가입 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">A LITTLE BOOK, A BIG WORLD</p>
+        <h2 id="hero-title">책 한 권으로 열리는,<br>조금 더 넓은 세상.</h2>
+        <p class="hero-description">배움이 필요한 순간에도, 잠깐의 쉼이 필요한 날에도.<br class="desktop-break"> 마당서점에서 오늘의 책을 만나보세요.</p>
+        <a class="hero-link" href="#books">나의 다음 책 찾아보기 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-orbit"></span>
+        <span class="art-star star-one">✳</span>
+        <span class="art-star star-two">✳</span>
+        <div class="art-book art-book-back"><span>마음의<br>작은 숲</span><i></i></div>
+        <div class="art-book art-book-front"><small>오늘, 한 페이지</small><span>책과 함께<br>자라는 하루</span><div class="book-sun"></div><div class="book-hill"></div><em>MADANG BOOKS</em></div>
+        <div class="art-caption">당신의 일상에, 한 권의 여유.</div>
+      </div>
+    </section>
+
+    <div class="preview-notice" role="note">
+      <span class="notice-icon" aria-hidden="true">i</span>
+      <p><strong>수업용 모의 주문을 이용해 보세요.</strong> 로그인 후 도서를 모의 주문할 수 있습니다. 실제 결제와 배송은 없습니다.</p>
+      <span class="preview-badge">모의 주문</span>
+    </div>
+
+    <div class="page-layout">
+      <section id="books" class="books-section" aria-labelledby="books-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">FIND YOUR NEXT READ</p><h2 id="books-title">도서 둘러보기</h2></div>
+          <span class="catalog-label">전체 도서</span>
+        </div>
+
+        <form id="search-form" class="search-form" role="search" aria-describedby="search-help">
+          <label for="book-search">도서 제목</label>
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <input id="book-search" name="title" type="search" placeholder="어떤 책을 찾고 있나요?" autocomplete="off" maxlength="100">
+            </div>
+            <button id="search-button" class="button button-primary" type="submit">검색</button>
+          </div>
+          <p id="search-help" class="help-text">입력하면 자동으로 검색됩니다. 검색어를 지우면 전체 도서를 표시합니다.</p>
+        </form>
+
+        <p id="order-message" class="auth-message order-message" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+        <div class="list-toolbar">
+          <p id="search-status" role="status" aria-live="polite" aria-atomic="true">도서 목록을 불러오는 중입니다.</p>
+          <button id="reset-search" class="text-button" type="button" hidden>전체 보기 <span aria-hidden="true">↻</span></button>
+        </div>
+        <div id="book-list" class="book-grid" aria-busy="true"></div>
+        <div id="books-error" class="books-error" hidden>
+          <h3>도서 목록을 불러오지 못했습니다</h3>
+          <p id="books-error-message" role="alert"></p>
+          <p id="books-error-server" class="error-detail"></p>
+          <p class="error-detail">자세한 내용은 개발자 도구(F12)의 Console과 Network 탭에서 확인할 수 있습니다.</p>
+          <button id="retry-books" class="button button-outline" type="button">다시 시도</button>
+        </div>
+        <div id="empty-books" class="empty-search" hidden>
+          <span class="empty-symbol" aria-hidden="true">⌕</span>
+          <h3>등록된 도서가 없습니다</h3>
+          <p>도서가 등록되면 이곳에 표시됩니다.<br>등록된 도서가 보이지 않는다면 강사에게 books의 도서 조회 RLS 정책을 확인해 주세요.</p>
+          <button id="reload-books" class="button button-outline" type="button">목록 새로고침</button>
+        </div>
+        <div id="empty-search" class="empty-search" hidden>
+          <span class="empty-symbol" aria-hidden="true">⌕</span>
+          <h3>검색 결과가 없습니다</h3>
+          <p>다른 제목으로 검색하거나 전체 도서를 확인해 주세요.</p>
+          <button id="empty-reset" class="button button-outline" type="button">전체 도서 보기</button>
+        </div>
+        <noscript><p class="no-script">도서 목록·검색·회원·모의 주문 기능을 이용하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+        <p class="catalog-note"><span aria-hidden="true">ⓘ</span> 도서명·저자·가격은 등록된 정보입니다. 표지는 실제 표지가 아닌 장식용 디자인입니다.</p>
+      </section>
+
+      <aside class="sidebar" aria-label="회원 및 주문">
+        <section id="account" class="panel account-panel" aria-labelledby="account-title">
+          <div class="panel-heading"><h2 id="account-title">반가워요, 책 친구!</h2><span id="auth-status-badge" class="status-badge">확인 중</span></div>
+          <p class="panel-description">나만의 독서 여정을 시작해 보세요.</p>
+
+          <div id="account-forms">
+          <div class="account-tabs" role="tablist" aria-label="회원 화면 선택">
+            <button id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-panel">로그인</button>
+            <button id="signup-tab" type="button" role="tab" aria-selected="false" aria-controls="signup-panel" tabindex="-1">회원가입</button>
+          </div>
+
+          <div id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+            <form id="login-form" class="account-form" aria-describedby="account-help auth-message">
+              <fieldset id="login-fields" disabled>
+                <legend class="visually-hidden">로그인 정보</legend>
+                <label for="login-email">이메일</label>
+                <input id="login-email" type="email" name="email" autocomplete="username" placeholder="이메일을 입력해 주세요" maxlength="254" required>
+                <label for="login-password">비밀번호</label>
+                <input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="비밀번호를 입력해 주세요" required>
+                <button id="login-button" class="button button-primary full-width" type="submit">로그인</button>
+              </fieldset>
+            </form>
+          </div>
+
+          <div id="signup-panel" role="tabpanel" aria-labelledby="signup-tab" hidden>
+            <form id="signup-form" class="account-form" aria-describedby="account-help auth-message">
+              <fieldset id="signup-fields" disabled>
+                <legend class="visually-hidden">회원가입 정보</legend>
+                <label for="signup-email">이메일</label>
+                <input id="signup-email" type="email" name="email" autocomplete="email" placeholder="이메일을 입력해 주세요" maxlength="254" required>
+                <label for="signup-password">비밀번호</label>
+                <input id="signup-password" type="password" name="password" autocomplete="new-password" placeholder="8자 이상 입력해 주세요" minlength="8" aria-describedby="signup-password-help" required>
+                <p id="signup-password-help" class="help-text">비밀번호는 8자 이상 입력해 주세요.</p>
+                <label for="signup-password-confirm">비밀번호 확인</label>
+                <input id="signup-password-confirm" type="password" name="passwordConfirm" autocomplete="new-password" placeholder="비밀번호를 다시 입력해 주세요" required>
+                <button id="signup-button" class="button button-primary full-width" type="submit">회원가입</button>
+              </fieldset>
+            </form>
+          </div>
+          </div>
+
+          <div id="logged-in-panel" class="logged-in-panel" hidden>
+            <p class="help-text">현재 로그인한 이메일</p>
+            <p id="session-email" class="session-email"></p>
+            <p class="panel-description">오늘도 좋은 책과 함께하세요.</p>
+          </div>
+          <p id="auth-message" class="auth-message" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+          <p id="account-help" class="account-help">회원가입 후 로그인 화면에서 로그인해 주세요.</p>
+          <div class="session-row"><span id="session-status">로그인 상태 확인 중</span><button id="logout-button" type="button" class="logout-button" hidden>로그아웃</button></div>
+        </section>
+
+        <section id="orders" class="panel orders-panel" aria-labelledby="orders-title">
+          <div class="panel-heading"><h2 id="orders-title">내 주문 목록</h2><span class="status-badge">모의 주문</span></div>
+          <p class="panel-description">수업용 주문 내역 · 실제 결제·배송 없음</p>
+          <div id="my-orders-login-hint" class="orders-empty">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="10" y="12" width="28" height="29" rx="4" stroke="currentColor" stroke-width="1.6"/><path d="M18 15V11a6 6 0 0 1 12 0v4M18 25h12M18 31h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <h3>로그인 후 내 주문을 확인해 주세요</h3>
+            <p>로그인한 회원의 모의 주문 내역을<br>이곳에서 확인할 수 있습니다.</p>
+          </div>
+          <div id="my-orders-content" hidden>
+            <div class="my-orders-toolbar">
+              <p id="my-orders-status" class="help-text" role="status" aria-live="polite" aria-atomic="true"></p>
+              <button id="refresh-my-orders" class="text-button" type="button">새로고침</button>
+            </div>
+            <p id="my-orders-error" class="auth-message is-error" role="alert" hidden></p>
+            <p id="my-orders-empty" class="my-orders-empty" hidden>주문 내역이 없습니다</p>
+            <div id="my-orders-list" class="my-orders-list" aria-busy="false"></div>
+          </div>
+        </section>
+        <div class="sidebar-note"><span aria-hidden="true">✳</span><p>한 페이지씩, 나만의 속도로.<br><strong>오늘도 책과 가까워지는 하루.</strong></p></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer container"><span class="footer-brand">마당서점</span><p>책과 함께 자라는 하루</p><span class="footer-preview">수업용 모의 주문 · 실제 결제·배송 없음</span></footer>
+
+  <template id="book-card-template">
+    <article class="book-card">
+      <div class="book-cover-wrap" aria-hidden="true"><div class="book-cover"><small class="cover-category">마당서점</small><span class="cover-title"></span><span class="cover-art"></span><span class="cover-imprint">MADANG BOOKS</span></div></div>
+      <div class="book-info">
+        <p class="book-category">도서</p><h3 class="book-title"></h3><p class="book-author"></p><p class="book-price"></p>
+        <form class="order-form" novalidate>
+          <div class="quantity-row">
+            <label class="quantity-label">수량</label>
+            <input class="order-quantity" name="quantity" type="number" value="1" min="1" max="2147483647" step="1" inputmode="numeric" required>
+          </div>
+          <button class="button button-primary order-button" type="submit">모의 주문</button>
+          <p class="order-help">실제 결제·배송 없음</p>
+        </form>
+      </div>
+    </article>
+  </template>
+  <template id="my-order-template">
+    <article class="my-order-card">
+      <h3 class="my-order-title"></h3>
+      <dl class="my-order-details">
+        <div><dt>수량</dt><dd class="my-order-quantity"></dd></div>
+        <div><dt>주문 당시 단가</dt><dd class="my-order-unit-price"></dd></div>
+        <div class="my-order-total-row"><dt>합계</dt><dd class="my-order-total"></dd></div>
+      </dl>
+      <p class="my-order-date">주문 일시 <time class="my-order-created"></time> <span>(한국 시간)</span></p>
+    </article>
+  </template>
+</body>
+</html>
